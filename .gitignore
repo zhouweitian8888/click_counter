@@ -1,0 +1,4 @@
+config/openai_translation.txt
+data/logs/
+__pycache__/
+*.pyc

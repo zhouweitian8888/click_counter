@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PotPlayer 视频观看统计</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <section id="authView" class="auth-shell">
+        <div class="auth-card">
+          <p class="eyebrow">本地加密统计</p>
+          <h1>PotPlayer 视频观看统计</h1>
+          <p id="authHint" class="subtle">先输入密码后才能查看任何统计内容。</p>
+          <label class="field">
+            <span>密码</span>
+            <input id="passwordInput" type="password" placeholder="输入访问密码">
+          </label>
+          <div class="actions">
+            <button id="setupPasswordButton" class="primary-button" type="button">设置密码并进入</button>
+            <button id="loginButton" class="secondary-button" type="button">输入密码进入</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="dashboardView" class="dashboard-shell hidden">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">按视频库隔离</p>
+            <h1>PotPlayer 视频观看统计</h1>
+            <p class="subtle">记录文件保存在各自视频库目录下的隐藏加密仓中，未解锁时不会展示明文统计。</p>
+          </div>
+          <div class="topbar-side">
+            <div class="status-card">
+              <span class="status-label">当前状态</span>
+              <strong id="statusText">等待选择视频库</strong>
+              <span id="activeHint" class="status-meta">未选择视频库时不显示统计数据</span>
+            </div>
+            <button id="logoutButton" class="secondary-button" type="button">锁定页面</button>
+          </div>
+        </header>
+
+        <main class="layout">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>视频库管理</h2>
+                <p class="subtle">只有选中了某个视频库后，才会显示该库里的所有视频统计。</p>
+              </div>
+            </div>
+            <div class="library-manager">
+              <div class="library-create">
+                <label class="field grow">
+                  <span>新增视频库路径</span>
+                  <input id="libraryRootInput" type="text" placeholder="例如 D:\Videos">
+                </label>
+                <button id="addLibraryButton" class="primary-button" type="button">添加路径</button>
+              </div>
+              <div id="libraryList" class="library-list"></div>
+            </div>
+          </section>
+
+          <section class="summary-grid" id="summaryGrid">
+            <article class="metric-card">
+              <span class="metric-label">视频总数</span>
+              <strong id="metricKnownVideos">--</strong>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">已看过</span>
+              <strong id="metricWatchedVideos">--</strong>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">未看过</span>
+              <strong id="metricUnwatchedVideos">--</strong>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">总播放次数</span>
+              <strong id="metricPlayCount">--</strong>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">累计观看时长</span>
+              <strong id="metricWatchSeconds">--</strong>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">索引文件数</span>
+              <strong id="metricIndexedFiles">--</strong>
+            </article>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>筛选与排序</h2>
+                <p class="subtle" id="selectedLibraryText">请先选择一个视频库。</p>
+              </div>
+              <div class="actions">
+                <button id="refreshButton" class="secondary-button" type="button">立即刷新</button>
+                <button id="rescanButton" class="primary-button" type="button">重扫当前视频库</button>
+              </div>
+            </div>
+
+            <div class="toolbar">
+              <label class="field">
+                <span>搜索</span>
+                <input id="searchInput" type="search" placeholder="文件名或完整路径">
+              </label>
+              <label class="field">
+                <span>目录</span>
+                <select id="directorySelect">
+                  <option value="">全部目录</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>筛选</span>
+                <select id="filterSelect">
+                  <option value="all">全部</option>
+                  <option value="most_watched">看得多</option>
+                  <option value="least_watched">看得少</option>
+                  <option value="unwatched">从未看过</option>
+                  <option value="watched_once">只看过一次</option>
+                  <option value="high_completion">完成度高</option>
+                  <option value="low_completion">完成度低</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>排序</span>
+                <select id="sortSelect">
+                  <option value="last_watched_at">最近观看</option>
+                  <option value="play_count">播放次数</option>
+                  <option value="watch_seconds">累计时长</option>
+                  <option value="media_progress_seconds">媒体进度</option>
+                  <option value="duration_seconds">总时长</option>
+                  <option value="completion">完成度</option>
+                  <option value="file_name">文件名</option>
+                  <option value="path">路径</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>顺序</span>
+                <select id="dirSelect">
+                  <option value="desc">降序</option>
+                  <option value="asc">升序</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="config-strip">
+              <div class="config-line">
+                <span>播放阈值</span>
+                <input id="thresholdInput" type="number" min="1" step="1">
+                <small>秒</small>
+              </div>
+              <div class="config-line">
+                <span>轮询间隔</span>
+                <input id="pollInput" type="number" min="1" step="1">
+                <small>秒</small>
+              </div>
+              <div class="config-line">
+                <span>空闲超时</span>
+                <input id="idleInput" type="number" min="3" step="1">
+                <small>秒</small>
+              </div>
+              <button id="saveConfigButton" class="secondary-button" type="button">保存配置</button>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>当前视频库统计</h2>
+                <p class="subtle" id="resultCountText">未选择视频库</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-sort="file_name" scope="col" tabindex="0">文件名</th>
+                    <th data-sort="play_count" scope="col" tabindex="0">播放次数</th>
+                    <th data-sort="watch_seconds" scope="col" tabindex="0">累计观看</th>
+                    <th data-sort="media_progress_seconds" scope="col" tabindex="0">媒体进度</th>
+                    <th data-sort="duration_seconds" scope="col" tabindex="0">总时长</th>
+                    <th data-sort="completion" scope="col" tabindex="0">完成度</th>
+                    <th data-sort="last_watched_at" scope="col" tabindex="0">最近观看</th>
+                    <th data-sort="path" scope="col" tabindex="0">路径</th>
+                  </tr>
+                </thead>
+                <tbody id="videoTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </section>
+    </div>
+    <script src="/app.js"></script>
+  </body>
+</html>
